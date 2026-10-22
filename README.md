@@ -1,76 +1,45 @@
-<<<<<<< HEAD
-# Damas no terminal
+# Damas no terminal — versão 3
 
-Este README descreve as modificações feitas em `damas.py` em relação ao arquivo da primeira versão.
+Este README resume as alterações e os acréscimos presentes em `damasv3.py`, comparando-o com o primeiro arquivo enviado. Na primeira versão, o programa montava e reiniciava o tabuleiro, exibia-o uma vez ao iniciar uma partida e ainda deixava regras e placar como “em construção”.
 
-## O que mudou
+## Partida e movimentos
 
-Na primeira versão, a opção **Jogar** reiniciava e exibia o tabuleiro uma vez e, em seguida, mostrava a mensagem “partida ainda não implementada”. A partida agora continua em um laço que exibe o tabuleiro a cada jogada e solicita a origem e o destino da peça.
+- **Modos de jogo:** ao escolher jogar, é possível iniciar uma partida avulsa, uma série melhor de 3 ou uma série melhor de 5.
+- **Reinício:** cada nova partida da série restaura a disposição inicial do tabuleiro e começa com o jogador P1.
+- **Exibição e entrada:** o tabuleiro é mostrado a cada turno. O programa solicita linha e coluna da origem e do destino, com coordenadas de `0` a `7`.
+- **Validação:** rejeita coordenadas fora do tabuleiro ou que não sejam números inteiros, uma origem sem peça do jogador da vez e destinos que não sejam casas escuras vazias (`--`).
+- **Movimento das pedras:** P1 avança uma casa na diagonal em direção às linhas menores; P2 avança uma casa na diagonal em direção às linhas maiores.
+- **Movimento das damas:** peças `D1` e `D2`, caso existam no tabuleiro, podem mover uma casa na diagonal para frente ou para trás.
+- **Turnos e rodada:** depois de um movimento válido, o programa atualiza o tabuleiro, conta a jogada e passa a vez ao outro jogador se a partida continuar. Tentativas inválidas não mudam a posição nem a vez.
+- **Saída da partida:** digitar `menu` no pedido da linha de origem encerra a partida atual e retorna ao menu principal.
 
-Foram acrescentadas estas regras e validações:
+## Fim de jogo e séries
 
-- **Turno inicial:** cada nova partida começa com o jogador P1.
-- **Coordenadas:** as quatro coordenadas devem ser números inteiros entre 0 e 7. Entradas que não sejam números inteiros também são rejeitadas.
-- **Origem:** a casa de origem deve conter uma pedra ou dama pertencente ao jogador da vez.
-- **Destino:** deve ser uma casa escura vazia (`--`).
-- **Pedras:** P1 move uma casa na diagonal em direção às linhas menores; P2 move uma casa na diagonal em direção às linhas maiores.
-- **Damas:** uma dama (`D1` ou `D2`) move uma casa na diagonal em qualquer direção.
-- **Conclusão do movimento:** em uma jogada válida, a peça é transferida para o destino, a origem fica vazia e a vez passa ao outro jogador. Uma tentativa inválida não altera o tabuleiro nem troca a vez.
-- **Voltar ao menu:** digite `menu` quando for solicitada a linha de origem.
+- O programa conta as peças de cada jogador percorrendo o tabuleiro e verifica se um dos lados ficou sem peças.
+- Também encerra a partida como empate quando resta uma peça para cada jogador ou quando chegam a 20 jogadas válidas sem captura.
+- Na partida avulsa, após o resultado, é possível escolher se deseja jogar novamente.
+- Nas séries melhor de 3 e melhor de 5, o primeiro jogador que alcançar, respectivamente, 2 ou 3 vitórias vence a série. Empates não contam como vitória e a próxima partida começa automaticamente.
+
+## Placar e estatísticas
+
+O menu agora apresenta partidas encerradas, vitórias de cada jogador, empates, maior sequência de vitórias e percentual de vitórias. Os dados ficam em memória durante a execução do programa; não são gravados em arquivo e voltam ao início quando o programa é fechado.
+
+## Menu de regras
+
+A opção de regras informa quem começa, a direção de avanço das pedras, o movimento simples das damas, os critérios de resultado e os modos disponíveis. O menu principal mantém as opções para jogar, ver regras, consultar estatísticas e sair.
+
+## Limitações desta versão
+
+O próprio arquivo indica que captura, captura múltipla e promoção ainda dependem da integração final do Bloco B. Assim, pedras não são removidas, não há captura obrigatória e nenhuma pedra é promovida a dama. Embora o movimento de `D1` e `D2` esteja previsto, o tabuleiro inicial não contém damas e esta versão não cria uma por promoção.
+
+Como não há captura implementada, cada movimento válido incrementa o contador de jogadas sem captura. Por isso, o empate por 20 jogadas sem captura pode ocorrer; o fim por eliminação está programado, mas não é alcançado por capturas nesta versão.
 
 ## Como executar
 
-No terminal, dentro da pasta que contém `damas.py`, execute:
+Com Python 3 instalado, abra o terminal na pasta do arquivo e execute:
 
 ```bash
-python damas.py
+python damasv3.py
 ```
 
-Escolha `1 - Jogar`. Para cada jogada, informe linha e coluna da origem e, depois, linha e coluna do destino, usando índices de `0` a `7`.
-
-## O que continua fora do escopo
-
-Esta alteração cobre somente validação e movimentos simples do Bloco B. Não foram implementados captura, captura obrigatória, captura múltipla, promoção de pedra para dama, detecção de fim de jogo nem placar. As opções de regras e placar do menu continuam como estavam na primeira versão.
-
-## Verificações realizadas
-
-Foi verificada a sintaxe do arquivo e foram feitas execuções com entradas simuladas para conferir movimentos de pedras, alternância de turnos, coordenadas inválidas, peça do adversário, destino ocupado e movimento de dama para frente e para trás.
-=======
-# Damas no Terminal
-
-Trabalho da 2ª Avaliação — Disciplina **Coding** (UNINASSAU, Bacharelado em Ciência da Computação)
-Professor: M.Sc. Tiago Martins Ribeiro
-
-## Integrantes e divisão de tarefas
-
-| Integrante | GitHub | Responsabilidade |
-|---|---|---|
-| Álvaro Sollon Teixeira Araujo | sollonze | Base: matriz, exibição, reinício, menu e validação das coordenadas |
-| Elias Gustavo da Silva Pereira | Elias990 | Regras: movimento, captura, captura obrigatória e múltipla, promoção |
-| Argemiro Menescal Lima Neto | Cazenescal | Fim de jogo: vitória, empate, placar, melhor de N e estatísticas |
-
-## Como executar
-
-Requisito: Python 3 instalado (nenhuma biblioteca externa).
-
-```
-python damas.py
-```
-
-## Regras do jogo (em construção)
-
-- Dois jogadores no mesmo terminal, tabuleiro 8x8.
-- Pedra anda 1 casa na diagonal para a frente; dama anda 1 casa em qualquer diagonal.
-- Captura: pular uma peça adversária para a casa vazia logo atrás; é obrigatória e pode ser múltipla.
-- Vence quem eliminar todas as peças do adversário.
-
-## Desafios de lógica escolhidos
-
-- Campeonato "melhor de N" (3 ou 5)
-- Estatísticas da sessão
-
-## Restrições de conteúdo
-
-Programa em um único arquivo, sem funções (`def`), sem bibliotecas (`import`), sem `try/except`,
-sem listas 1D fora da matriz, sem dicionários/tuplas/conjuntos e sem métodos de lista ou texto.
->>>>>>> f5eb3d44d333226db59e2d46597635f300ffae47
+Escolha uma opção no menu. Para jogar, informe cada coordenada separadamente como um número entre `0` e `7`; digite `menu` quando for solicitada a linha da origem para voltar ao menu.
