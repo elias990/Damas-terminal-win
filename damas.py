@@ -9,16 +9,16 @@
 # ---------- BLOCO 1 (A): MATRIZ DO TABULEIRO ----------
 # A matriz tabuleiro e uma lista de 8 listas (as linhas), e cada linha tem 8 textos (as colunas).
 # tabuleiro[i][j] acessa a casa da linha i e da coluna j (i e j vao de 0 a 7).
-# Legenda: "P1"/"P2" = pedra do jogador 1/2; "D1"/"D2" = dama; "--" = casa escura vazia; "  " = casa clara (nunca usada).
+# Legenda: "◉" = pedra do P1; "○" = pedra do P2; "D1"/"D2" = dama; "-" = casa escura vazia; " " = casa clara.
 tabuleiro = [
-    ["  ", "P2", "  ", "P2", "  ", "P2", "  ", "P2"],
-    ["P2", "  ", "P2", "  ", "P2", "  ", "P2", "  "],
-    ["  ", "P2", "  ", "P2", "  ", "P2", "  ", "P2"],
-    ["--", "  ", "--", "  ", "--", "  ", "--", "  "],
-    ["  ", "--", "  ", "--", "  ", "--", "  ", "--"],
-    ["P1", "  ", "P1", "  ", "P1", "  ", "P1", "  "],
-    ["  ", "P1", "  ", "P1", "  ", "P1", "  ", "P1"],
-    ["P1", "  ", "P1", "  ", "P1", "  ", "P1", "  "]
+    [" ", "○", " ", "○", " ", "○", " ", "○"],
+    ["○", " ", "○", " ", "○", " ", "○", " "],
+    [" ", "○", " ", "○", " ", "○", " ", "○"],
+    ["-", " ", "-", " ", "-", " ", "-", " "],
+    [" ", "-", " ", "-", " ", "-", " ", "-"],
+    ["◉", " ","◉", " ", "◉", " ","◉", " "],
+    [" ", "◉"," ", "◉", " ", "◉"," ", "◉"],
+    ["◉", " ","◉", " ", "◉", " ","◉", " "]
 ]
 
 # ---------- BLOCO 2 (B): VARIAVEIS DAS REGRAS ----------
@@ -46,6 +46,24 @@ rodada = 1            # numero da jogada valida atual
 rodando = True        # controla o menu principal
 entrada = ""          # texto digitado no menu
 
+# Converte uma coordenada como A1 ou 1A para (linha, coluna) da matriz.
+def converter_coordenada(entrada_coord):
+    entrada_coord = entrada_coord.strip().upper()
+
+    if len(entrada_coord) != 2:
+        return None
+
+    if entrada_coord[0] in "ABCDEFGH" and entrada_coord[1] in "01234567":
+        coluna = ord(entrada_coord[0]) - ord("A")
+        linha = int(entrada_coord[1])
+    elif entrada_coord[0] in "01234567" and entrada_coord[1] in "ABCDEFGH":
+        linha = int(entrada_coord[0])
+        coluna = ord(entrada_coord[1]) - ord("A")
+    else:
+        return None
+
+    return (linha, coluna)
+
 while rodando == True:
     print("")
     print("===== DAMAS NO TERMINAL =====")
@@ -61,20 +79,20 @@ while rodando == True:
         while modo_valido == False:
             print("")
             print("1 - Partida avulsa")
-            print("3 - Melhor de 3")
-            print("5 - Melhor de 5")
+            print("2 - Melhor de 3")
+            print("3 - Melhor de 5")
             entrada_modo = input("Escolha o modo: ")
             if entrada_modo == "1":
                 serie = 0
                 modo_valido = True
-            elif entrada_modo == "3":
+            elif entrada_modo == "2":
                 serie = 3
                 modo_valido = True
-            elif entrada_modo == "5":
+            elif entrada_modo == "3":
                 serie = 5
                 modo_valido = True
             else:
-                print("Opcao invalida! Digite 1, 3 ou 5.")
+                print("Opcao invalida! Digite 1, 2 ou 3.")
 
         serie1 = 0
         serie2 = 0
@@ -85,17 +103,17 @@ while rodando == True:
             # for aninhado do reinicio: o laco de fora (i) percorre as 8 linhas e o de dentro (j) percorre as 8 colunas,
             # visitando as 64 casas, de tabuleiro[0][0] ate tabuleiro[7][7].
             # Em cada casa: (i + j) % 2 == 0 e casa clara (fica em branco); nas casas escuras, as linhas 0 a 2
-            # recebem "P2", as linhas 5 a 7 recebem "P1" e as linhas 3 e 4 ficam vazias ("--").
-            for i in range(8):
-                for j in range(8):
-                    if (i + j) % 2 == 0:
-                        tabuleiro[i][j] = "  "
-                    elif i < 3:
-                        tabuleiro[i][j] = "P2"
-                    elif i > 4:
-                        tabuleiro[i][j] = "P1"
+            # recebem pedras do P2 ("○"), as linhas 5 a 7 recebem pedras do P1 ("◉") e as linhas 3 e 4 ficam vazias ("-").
+            for L in range(8):
+                for C in range(8):
+                    if (L + C) % 2 == 0:
+                        tabuleiro[L][C] = " "
+                    elif L < 3:
+                        tabuleiro[L][C] = "○"
+                    elif L > 4:
+                        tabuleiro[L][C] = "◉"
                     else:
-                        tabuleiro[i][j] = "--"
+                        tabuleiro[L][C] = "-"
 
             # ---------- BLOCO 5 (C): INICIALIZACAO DA PARTIDA ----------
             jogador_atual = "P1"
@@ -108,85 +126,59 @@ while rodando == True:
 
             while partida_ativa == True:
                 # ---------- BLOCO 6 (A): EXIBICAO DO TABULEIRO ----------
-                # Cabecalho: um for monta o texto com os numeros das colunas (0 a 7) para o jogador se orientar.
+                # Cabecalho: um for monta o texto com as letras das colunas (A a H) para o jogador se orientar.
                 cabecalho = "     "
-                for j in range(8):
-                    cabecalho = cabecalho + str(j) + "    "
+                for C in range(8):
+                    cabecalho = cabecalho + chr(ord("A") + C) + "   "
                 print("")
                 print(cabecalho)
-                # for aninhado da exibicao: o laco de fora (i) percorre as linhas; para cada linha, o laco de dentro (j)
-                # percorre as colunas e acrescenta o conteudo de tabuleiro[i][j] ao texto da linha (linha_txt).
+                # for aninhado da exibicao: o laco de fora (L) percorre as linhas; para cada linha, o laco de dentro (C)
+                # percorre as colunas e acrescenta o conteudo de tabuleiro[L][C] ao texto da linha (linha_txt).
                 # Ao fim das 8 colunas, a linha pronta e impressa com o numero da linha na frente.
-                for i in range(8):
-                    linha_txt = str(i) + "  |"
-                    for j in range(8):
-                        linha_txt = linha_txt + " " + tabuleiro[i][j] + " |"
+                for L in range(8):
+                    linha_txt = str(L) + "  |"
+                    for C in range(8):
+                        linha_txt = linha_txt + " " + tabuleiro[L][C] + " |"
                     print(linha_txt)
                 print("")
                 print("Rodada " + str(rodada) + " - Vez do jogador " + jogador_atual + ".")
 
-                # ---------- BLOCO 7 (A): LEITURA E VALIDACAO DAS 4 COORDENADAS ----------
+                # ---------- BLOCO 7 (A): LEITURA E VALIDACAO DAS COORDENADAS ----------
                 sair_menu = False
-                # Coordenadas de origem e destino: -1 significa que ainda nao foram lidas.
+                # Coordenadas da matriz: -1 significa que ainda nao foram lidas.
                 lo = -1
                 co = -1
                 ld = -1
                 cd = -1
 
-                # Leitura da Linha de Origem
-                # valida e uma flag (True/False): o while repete a pergunta ate a entrada ser valida.
+                # Leitura da coordenada de origem. A coluna pode vir antes ou depois da linha.
                 valida = False
                 while valida == False:
-                    entrada_coord = input("Linha da origem (0 a 7, ou 'menu' para voltar): ")
-                    if entrada_coord == "menu":
+                    entrada_coord = input("Origem (ex.: A1 ou 1A; 'menu' para voltar): ")
+                    if entrada_coord.strip().lower() == "menu":
                         valida = True
                         sair_menu = True
                     else:
-                        # O texto digitado so e aceito se for IGUAL a "0", "1", ..., "7" (str(n)). Letra, simbolo, campo vazio
-                        # e numero fora de 0 a 7 nunca coincidem; entao o programa avisa e pergunta de novo, sem try/except.
-                        for n in range(8):
-                            if entrada_coord == str(n):
-                                valida = True
-                                lo = n
+                        coordenada = converter_coordenada(entrada_coord)
+                        if coordenada != None:
+                            lo = coordenada[0]
+                            co = coordenada[1]
+                            valida = True
                         if valida == False:
-                            print("Entrada invalida! Digite um numero de 0 a 7 ou 'menu'.")
+                            print("Entrada invalida! Digite coluna A-H e linha 0-7, como A1 ou 1A.")
 
                 if sair_menu == False:
-                    # Leitura da Coluna de Origem
+                    # Leitura da coordenada de destino.
                     valida = False
                     while valida == False:
-                        entrada_coord = input("Coluna da origem (0 a 7): ")
-                        # Mesma validacao: compara o texto digitado com "0" a "7" (str(n)).
-                        for n in range(8):
-                            if entrada_coord == str(n):
-                                valida = True
-                                co = n
+                        entrada_coord = input("Destino (ex.: A1 ou 1A): ")
+                        coordenada = converter_coordenada(entrada_coord)
+                        if coordenada != None:
+                            ld = coordenada[0]
+                            cd = coordenada[1]
+                            valida = True
                         if valida == False:
-                            print("Entrada invalida! Digite um numero de 0 a 7.")
-
-                    # Leitura da Linha de Destino
-                    valida = False
-                    while valida == False:
-                        entrada_coord = input("Linha do destino (0 a 7): ")
-                        # Mesma validacao: compara o texto digitado com "0" a "7" (str(n)).
-                        for n in range(8):
-                            if entrada_coord == str(n):
-                                valida = True
-                                ld = n
-                        if valida == False:
-                            print("Entrada invalida! Digite um numero de 0 a 7.")
-
-                    # Leitura da Coluna de Destino
-                    valida = False
-                    while valida == False:
-                        entrada_coord = input("Coluna do destino (0 a 7): ")
-                        # Mesma validacao: compara o texto digitado com "0" a "7" (str(n)).
-                        for n in range(8):
-                            if entrada_coord == str(n):
-                                valida = True
-                                cd = n
-                        if valida == False:
-                            print("Entrada invalida! Digite um numero de 0 a 7.")
+                            print("Entrada invalida! Digite coluna A-H e linha 0-7, como A1 ou 1A.")
 
                 if sair_menu == True:
                     partida_ativa = False
@@ -203,15 +195,15 @@ while rodando == True:
 
                     origem_ok = False
                     if jogador_atual == "P1":
-                        if p_orig == "P1" or p_orig == "D1":
+                        if p_orig == "◉" or p_orig == "D1":
                             origem_ok = True
                     else:
-                        if p_orig == "P2" or p_orig == "D2":
+                        if p_orig == "○" or p_orig == "D2":
                             origem_ok = True
 
                     if origem_ok == False:
                         print("Origem invalida: escolha uma peca do jogador da vez.")
-                    elif (ld + cd) % 2 != 1 or p_dest != "--":
+                    elif (ld + cd) % 2 != 1 or p_dest != "-":
                         print("Destino invalido: escolha uma casa escura vazia.")
                     else:
                         dl = ld - lo
@@ -225,7 +217,7 @@ while rodando == True:
                         if adc < 0:
                             adc = adc * -1
 
-                        if p_orig == "P1" or p_orig == "P2":
+                        if p_orig == "◉" or p_orig == "○":
                             if jogador_atual == "P1":
                                 direcao = -1
                             else:
@@ -241,7 +233,7 @@ while rodando == True:
                             print("Movimento invalido: pedras avancam uma casa na diagonal; damas movem uma casa em qualquer diagonal.")
                         else:
                             tabuleiro[ld][cd] = p_orig
-                            tabuleiro[lo][co] = "--"
+                            tabuleiro[lo][co] = "-"
                             print("Movimento realizado.")
 
                 # ---------- BLOCO 9 (A): MENSAGEM GERAL DE JOGADA RECUSADA ----------
@@ -259,13 +251,13 @@ while rodando == True:
                     pecas1 = 0
                     pecas2 = 0
                     # for aninhado da contagem: o laco de fora (i) percorre as linhas e o de dentro (j) as colunas.
-                    # Cada casa com "P1" ou "D1" soma em pecas1; cada casa com "P2" ou "D2" soma em pecas2.
+                    # Cada casa com "◉" ou "D1" soma em pecas1; cada casa com "○" ou "D2" soma em pecas2.
                     # Se um jogador chega a 0 pecas, o outro vence (testado logo abaixo).
-                    for i in range(8):
-                        for j in range(8):
-                            if tabuleiro[i][j] == "P1" or tabuleiro[i][j] == "D1":
+                    for L in range(8):
+                        for C in range(8):
+                            if tabuleiro[L][C] == "◉" or tabuleiro[L][C] == "D1":
                                 pecas1 = pecas1 + 1
-                            elif tabuleiro[i][j] == "P2" or tabuleiro[i][j] == "D2":
+                            elif tabuleiro[L][C] == "○" or tabuleiro[L][C] == "D2":
                                 pecas2 = pecas2 + 1
 
                     # Vitoria por eliminacao
