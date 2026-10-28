@@ -22,7 +22,7 @@ Para rodar o jogo, certifique-se de ter o Python 3 instalado e execute no termin
 ```bash
 python damas.py
 ```
-
+Ou executar o arquivo "inicializador.bat"
 ---
 
 ## 📜 Regras do Jogo e Funcionamento
