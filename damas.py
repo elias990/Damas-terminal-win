@@ -270,6 +270,9 @@ while rodando == True:
 
                     pecas1 = 0
                     pecas2 = 0
+                    #for aninhado da contagem: o laco de fora (L) percorre as linhas e o de dentro (C) as colunas.
+                    #Cada casa com "◉" ou "D1" soma em pecas1; cada casa com "○" ou "D2" soma em pecas2.
+                    #Se um jogador chega a 0 pecas, o outro vence (testado logo abaixo).
                     for L in range(8):
                         for C in range(8):
                             if tabuleiro[L][C] == "◉" or tabuleiro[L][C] == "D1":
