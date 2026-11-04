@@ -352,10 +352,12 @@ while rodando == True:
     elif entrada == "2":
         print("")
         print("===== REGRAS =====")
-        print("- Dois jogadores usam o mesmo terminal.")
-        print("- P1 comeca embaixo e P2 em cima.")
-        print("- Pedras avancam uma casa na diagonal.")
+        print("- Dois jogadores no mesmo terminal; P1 embaixo e P2 em cima.")
+        print("- Pedra anda 1 casa na diagonal para a frente.")
+        print("- Dama anda 1 casa em qualquer diagonal.")
         print("- Vence quem eliminar todas as pecas do adversario.")
+        print("- Empate com 1 peca para cada ou 20 jogadas sem captura.")
+        print("- Modos de jogo: partida avulsa, melhor de 3 ou melhor de 5.")
 
     elif entrada == "3":
         print("")
