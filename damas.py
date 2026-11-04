@@ -1,4 +1,4 @@
-;# ============================================================
+# ============================================================
 # DAMAS NO TERMINAL - UNINASSAU - Disciplina: Coding (2a Avaliacao)
 # Integrantes:
 #   A - Alvaro Sollon Teixeira Araujo  -> Base (matriz, exibicao, reinicio, menu, leitura validada)
