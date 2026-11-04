@@ -1,4 +1,4 @@
-# ============================================================
+;# ============================================================
 # DAMAS NO TERMINAL - UNINASSAU - Disciplina: Coding (2a Avaliacao)
 # Integrantes:
 #   A - Alvaro Sollon Teixeira Araujo  -> Base (matriz, exibicao, reinicio, menu, leitura validada)
@@ -20,24 +20,24 @@ tabuleiro = [
 ]
 
 # ---------- BLOCO 2: VARIAVEIS DE CONTROLE E PLACAR ----------
-vit1 = 0
-vit2 = 0
-empates = 0
-partidas = 0
-seq1 = 0
-seq2 = 0
-maior_seq1 = 0
-maior_seq2 = 0
-serie = 0
-serie1 = 0
-serie2 = 0
-vencedor = 0
-pecas1 = 12
-pecas2 = 12
-sem_captura = 0
-rodada = 1
-rodando = True
-entrada = ""
+vit1 = 0              # vitorias acumuladas do jogador 1
+vit2 = 0              # vitorias acumuladas do jogador 2
+empates = 0           # empates acumulados na sessao
+partidas = 0          # quantidade de partidas encerradas
+seq1 = 0              # sequencia atual de vitorias do jogador 1
+seq2 = 0              # sequencia atual de vitorias do jogador 2
+maior_seq1 = 0        # maior sequencia de vitorias do jogador 1
+maior_seq2 = 0        # maior sequencia de vitorias do jogador 2
+serie = 0             # 0 = avulsa, 3 = melhor de 3, 5 = melhor de 5
+serie1 = 0            # vitorias do jogador 1 na serie atual
+serie2 = 0            # vitorias do jogador 2 na serie atual
+vencedor = 0          # 0 = empate, 1 = jogador 1, 2 = jogador 2
+pecas1 = 12           # quantidade atual de pecas do jogador 1
+pecas2 = 12           # quantidade atual de pecas do jogador 2
+sem_captura = 0       # jogadas validas seguidas sem captura
+rodada = 1            # numero da jogada valida atual
+rodando = True        # controla o menu principal
+entrada = ""          # texto digitado no menu
 
 while rodando == True:
     print("")
