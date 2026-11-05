@@ -95,6 +95,11 @@ while rodando == True:
             sem_captura = 0
             rodada = 1
 
+            # ---------- BLOCO 8 (B): ESTADO DA CAPTURA MULTIPLA ----------
+            continua = False
+            lf = -1
+            cf = -1
+
             while partida_ativa == True:
                 # ---------- BLOCO 6 (A): EXIBICAO DO TABULEIRO (FOR ANINHADO) ----------
                 print("")
@@ -208,54 +213,171 @@ while rodando == True:
                 # ---------- BLOCO 8 (B): REGRAS, MOVIMENTO E CAPTURA ----------
                 mov_ok = False
                 capturou = False
-                continua = False
+                deve_capturar = False
+                captura_continuacao_erro = False
 
                 if sair_menu == False:
-                    p_orig = tabuleiro[lo][co]
-                    p_dest = tabuleiro[ld][cd]
-
-                    origem_ok = False
-                    if jogador_atual == "P1":
-                        if p_orig == "◉" or p_orig == "D1":
-                            origem_ok = True
-                    else:
-                        if p_orig == "○" or p_orig == "D2":
-                            origem_ok = True
-
-                    if origem_ok == False:
-                        print("Origem invalida: escolha uma peca do jogador da vez.")
-                    elif (ld + cd) % 2 != 1 or p_dest != "-":
-                        print("Destino invalido: escolha uma casa escura vazia.")
-                    else:
-                        dl = ld - lo
-                        dc = cd - co
-
-                        adl = dl
-                        if adl < 0:
-                            adl = adl * -1
-
-                        adc = dc
-                        if adc < 0:
-                            adc = adc * -1
-
-                        if p_orig == "◉" or p_orig == "○":
+                    # Procura capturas disponíveis nas quatro diagonais do jogador.
+                    for i in range(8):
+                        for j in range(8):
+                            p = tabuleiro[i][j]
+                            peca_propria = False
                             if jogador_atual == "P1":
-                                direcao = -1
+                                if p == "◉" or p == "D1":
+                                    peca_propria = True
                             else:
-                                direcao = 1
+                                if p == "○" or p == "D2":
+                                    peca_propria = True
 
-                            if dl == direcao and adc == 1:
-                                mov_ok = True
+                            if peca_propria == True:
+                                for a in range(2):
+                                    for b in range(2):
+                                        di = 2 * a - 1
+                                        dj = 2 * b - 1
+                                        lm = i + di
+                                        cm = j + dj
+                                        lf_cand = i + 2 * di
+                                        cf_cand = j + 2 * dj
+
+                                        # Confere todos os limites antes de consultar a matriz.
+                                        if lm >= 0 and lm < 8 and cm >= 0 and cm < 8 and lf_cand >= 0 and lf_cand < 8 and cf_cand >= 0 and cf_cand < 8:
+                                            p_meio = tabuleiro[lm][cm]
+                                            p_destino_captura = tabuleiro[lf_cand][cf_cand]
+                                            adversaria = False
+                                            if jogador_atual == "P1":
+                                                if p_meio == "○" or p_meio == "D2":
+                                                    adversaria = True
+                                            else:
+                                                if p_meio == "◉" or p_meio == "D1":
+                                                    adversaria = True
+                                            if adversaria == True and p_destino_captura == "-":
+                                                deve_capturar = True
+
+                    coord_ok = True
+                    if lo < 0 or lo > 7 or co < 0 or co > 7 or ld < 0 or ld > 7 or cd < 0 or cd > 7:
+                        coord_ok = False
+
+                    if coord_ok == False:
+                        print("Coordenadas invalidas: use linhas e colunas de 0 a 7.")
+                    else:
+                        p_orig = tabuleiro[lo][co]
+                        p_dest = tabuleiro[ld][cd]
+
+                        origem_ok = False
+                        if jogador_atual == "P1":
+                            if p_orig == "◉" or p_orig == "D1":
+                                origem_ok = True
                         else:
+                            if p_orig == "○" or p_orig == "D2":
+                                origem_ok = True
+
+                        if continua == True and (lo != lf or co != cf):
+                            captura_continuacao_erro = True
+                            origem_ok = False
+
+                        if origem_ok == False:
+                            if captura_continuacao_erro == True:
+                                print("Captura multipla obrigatoria: continue com a mesma peca.")
+                            else:
+                                print("Origem invalida: escolha uma peca do jogador da vez.")
+                        elif (ld + cd) % 2 != 1 or p_dest != "-":
+                            print("Destino invalido: escolha uma casa escura vazia.")
+                        else:
+                            dl = ld - lo
+                            dc = cd - co
+
+                            adl = dl
+                            if adl < 0:
+                                adl = adl * -1
+
+                            adc = dc
+                            if adc < 0:
+                                adc = adc * -1
+
+                            captura_ok = False
+                            movimento_simples = False
+
+                            if adl == 2 and adc == 2:
+                                lm = lo + dl // 2
+                                cm = co + dc // 2
+                                p_meio = tabuleiro[lm][cm]
+                                if jogador_atual == "P1":
+                                    if p_meio == "○" or p_meio == "D2":
+                                        captura_ok = True
+                                else:
+                                    if p_meio == "◉" or p_meio == "D1":
+                                        captura_ok = True
+
                             if adl == 1 and adc == 1:
-                                mov_ok = True
+                                if p_orig == "◉":
+                                    if dl == -1:
+                                        movimento_simples = True
+                                elif p_orig == "○":
+                                    if dl == 1:
+                                        movimento_simples = True
+                                else:
+                                    movimento_simples = True
 
-                        if mov_ok == False:
-                            print("Movimento invalido: pedras avancam uma casa na diagonal.")
-                        else:
-                            tabuleiro[ld][cd] = p_orig
-                            tabuleiro[lo][co] = "-"
-                            print("Movimento realizado.")
+                            if continua == True and captura_ok == False:
+                                print("Captura multipla obrigatoria: escolha uma nova captura com a mesma peca.")
+                            elif deve_capturar == True and captura_ok == False:
+                                print("Captura obrigatoria: escolha uma jogada que capture uma peca adversaria.")
+                            elif captura_ok == True:
+                                mov_ok = True
+                                capturou = True
+                            elif movimento_simples == True:
+                                mov_ok = True
+                            elif adl == 2 and adc == 2:
+                                print("Captura invalida: salte uma peca adversaria para uma casa vazia.")
+                            else:
+                                print("Movimento invalido: pedras avancam uma casa na diagonal.")
+
+                            if mov_ok == True:
+                                tabuleiro[ld][cd] = p_orig
+                                tabuleiro[lo][co] = "-"
+                                if capturou == True:
+                                    tabuleiro[lm][cm] = "-"
+
+                                promoveu = False
+                                if p_orig == "◉" and ld == 0:
+                                    tabuleiro[ld][cd] = "D1"
+                                    promoveu = True
+                                elif p_orig == "○" and ld == 7:
+                                    tabuleiro[ld][cd] = "D2"
+                                    promoveu = True
+
+                                print("Movimento realizado.")
+                                if promoveu == True:
+                                    print("Peca promovida a dama!")
+
+                                continua = False
+                                lf = -1
+                                cf = -1
+
+                                if capturou == True and promoveu == False:
+                                    for a in range(2):
+                                        for b in range(2):
+                                            di = 2 * a - 1
+                                            dj = 2 * b - 1
+                                            lm = ld + di
+                                            cm = cd + dj
+                                            lf_cand = ld + 2 * di
+                                            cf_cand = cd + 2 * dj
+
+                                            if lm >= 0 and lm < 8 and cm >= 0 and cm < 8 and lf_cand >= 0 and lf_cand < 8 and cf_cand >= 0 and cf_cand < 8:
+                                                p_meio = tabuleiro[lm][cm]
+                                                p_destino_captura = tabuleiro[lf_cand][cf_cand]
+                                                adversaria = False
+                                                if jogador_atual == "P1":
+                                                    if p_meio == "○" or p_meio == "D2":
+                                                        adversaria = True
+                                                else:
+                                                    if p_meio == "◉" or p_meio == "D1":
+                                                        adversaria = True
+                                                if adversaria == True and p_destino_captura == "-":
+                                                    continua = True
+                                                    lf = ld
+                                                    cf = cd
 
                 # ---------- BLOCO 9 (A): MENSAGEM DE JOGADA RECUSADA ----------
                 if sair_menu == False and mov_ok == False:

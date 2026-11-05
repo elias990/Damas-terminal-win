@@ -29,11 +29,26 @@ Para repetir o teste do empate sem digitar as 20 jogadas, abra o Prompt de Coman
 
 Observacao: a casa clara nunca recebe peca; a linha 0 fica no topo do tabuleiro e a coluna A a esquerda.
 
-## Casos pendentes (dependem da captura, ainda nao implementada)
+## Bloco B — regras, capturas e promocao
 
-Enquanto nao houver captura, nenhum jogador elimina pecas do adversario; por isso os casos abaixo serao executados e registrados depois que o bloco de regras for concluido:
+| Caso | Posicao ou jogada | Resultado obtido |
+|---|---|---|
+| Captura simples e obrigatoria | P1 move A5 para B4; P2 move D2 para C3; P1 tenta uma jogada simples e depois captura de B4 para D2. | A jogada simples foi recusada; a captura foi aceita, removeu C3 e a vez passou a P2 quando nao havia outra captura. |
+| Captura para tras por pedra | Tabuleiro controlado: P1 em D4, P2 em C5; P1 joga D4 para B6. | A captura na diagonal para tras foi aceita e a peca adversaria removida. |
+| Captura multipla e promocao | Tabuleiro controlado: P1 em B4 e C5; P2 em C3 e E1; D2 e F0 vazias. P1 captura de B4 para D2 e depois de D2 para F0. | A troca de origem durante a sequencia foi recusada; a mesma peca capturou novamente, chegou a F0, virou D1 e encerrou a sequencia. |
+| Movimento curto da dama | Tabuleiro controlado: D1 em D4; dama move para C5. | Movimento diagonal para tras de uma casa aceito. |
+| Limite do tabuleiro | Tabuleiro controlado: P1 em A1 e P2 em B0; a varredura avalia a diagonal cujo destino seria fora do tabuleiro. | O indice negativo foi descartado antes de consultar a matriz; nao houve captura falsa nem erro. |
+| Sem captura | Arquivo `docs/entradas_empate.txt`, com as quebras de linha convertidas para LF no teste neste ambiente. | 20 jogadas sem captura terminaram em empate, sem rejeicoes. |
 
-- partida normal ate a vitoria por eliminacao (e, em seguida, a vitoria no placar e nas estatisticas);
-- captura simples e captura obrigatoria (so jogadas de captura valem quando ha captura);
-- captura multipla (a mesma peca continua capturando) e promocao a dama;
-- melhor de 3 e melhor de 5 chegando ao campeao da serie.
+### Teste de mesa do `for` aninhado
+
+Cenario controlado: todas as casas escuras estao vazias, com P1 em `(4,1)` e P2 em `(3,2)`. Os lacos de `i` e `j` percorrem as 64 casas; quando chegam a `(4,1)`, os lacos `a` e `b` testam as quatro diagonais:
+
+| `a` | `b` | `di` | `dj` | Casa intermediaria | Destino | Decisao |
+|---:|---:|---:|---:|---|---|---|
+| 0 | 0 | -1 | -1 | `(3,0)` vazia | `(2,-1)` fora do tabuleiro | Ignora sem consultar indice invalido. |
+| 0 | 1 | -1 | 1 | `(3,2)` ocupada por P2 | `(2,3)` vazia | Marca `deve_capturar = True`. |
+| 1 | 0 | 1 | -1 | `(5,0)` vazia | `(6,-1)` fora do tabuleiro | Ignora sem consultar indice invalido. |
+| 1 | 1 | 1 | 1 | `(5,2)` vazia | `(6,3)` vazia | Mantem `deve_capturar = True`. |
+
+Os testes de melhor de 3 e melhor de 5 continuam listados fora do Bloco B, pois pertencem ao controle de partida do Bloco C.
