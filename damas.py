@@ -402,6 +402,7 @@ while rodando == True:
                             elif tabuleiro[L][C] == "○" or tabuleiro[L][C] == "D2":
                                 pecas2 = pecas2 + 1
 
+                    #Fim de jogo: P2 sem pecas = vitoria do P1; P1 sem pecas = vitoria do P2; 1 peca para cada ou 20 jogadas sem captura = empate.
                     if pecas2 == 0:
                         vencedor = 1
                         partida_ativa = False
@@ -452,6 +453,7 @@ while rodando == True:
 
                 if serie > 0:
                     print("Serie: J1 " + str(serie1) + " x " + str(serie2) + " J2")
+                    # Vitorias para ser campeao: 2 na melhor de 3 e 3 na melhor de 5 (serie // 2 + 1).
                     necessario = serie // 2 + 1
                     if serie1 >= necessario:
                         print("Jogador 1 e o campeao da melhor de " + str(serie) + "!")
