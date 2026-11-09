@@ -7,7 +7,9 @@
 # ============================================================
 
 # ---------- BLOCO 1 (A): MATRIZ DO TABULEIRO ----------
-# Tabuleiro 8x8 representado por lista de listas.
+# A matriz tabuleiro e uma lista de 8 listas (as linhas), e cada linha tem 8 textos (as colunas).
+# tabuleiro[L][C] acessa a casa da linha L e da coluna C (L e C vao de 0 a 7).
+# Legenda: "◉" = pedra do jogador 1 (P1); "○" = pedra do jogador 2 (P2); "D1"/"D2" = dama; "-" = casa escura vazia; " " = casa clara (nunca usada).
 tabuleiro = [
     [" ", "○", " ", "○", " ", "○", " ", "○"],
     ["○", " ", "○", " ", "○", " ", "○", " "],
@@ -75,6 +77,10 @@ while rodando == True:
 
         while jogar_novamente == True:
             # ---------- BLOCO 4 (A): REINICIO DO TABULEIRO (FOR ANINHADO) ----------
+            # for aninhado do reinicio: o laco de fora (L) percorre as 8 linhas e o de dentro (C) percorre as 8 colunas,
+            # visitando as 64 casas, de tabuleiro[0][0] ate tabuleiro[7][7].
+            # Em cada casa: (L + C) % 2 == 0 e casa clara (fica em branco); nas casas escuras, as linhas 0 a 2
+            # recebem pedras do P2 ("○"), as linhas 5 a 7 recebem pedras do P1 ("◉") e as linhas 3 e 4 ficam vazias ("-").
             for L in range(8):
                 for C in range(8):
                     if (L + C) % 2 == 0:
@@ -103,23 +109,33 @@ while rodando == True:
             while partida_ativa == True:
                 # ---------- BLOCO 6 (A): EXIBICAO DO TABULEIRO (FOR ANINHADO) ----------
                 print("")
-                print("      A   B   C   D   E   F   G   H  ")
+                # Cabecalho com as letras das colunas (A a H), alinhadas com o simbolo de cada casa.
+                print("     A   B   C   D   E   F   G   H")
+                # for aninhado da exibicao: o laco de fora (L) percorre as linhas; para cada linha, o laco de dentro (C)
+                # percorre as colunas e acrescenta o conteudo de tabuleiro[L][C] ao texto da linha (linha_txt).
+                # Ao fim das 8 colunas, a linha pronta e impressa com o numero da linha na frente.
                 for L in range(8):
                     linha_txt = str(L) + "  |"
                     for C in range(8):
-                        linha_txt = linha_txt + " " + tabuleiro[L][C] + " |"
+                        # Pedras e casas vazias ocupam 1 caractere e as damas (D1/D2) ocupam 2: o if/else mantem as colunas alinhadas.
+                        if tabuleiro[L][C] == "D1" or tabuleiro[L][C] == "D2":
+                            linha_txt = linha_txt + " " + tabuleiro[L][C] + "|"
+                        else:
+                            linha_txt = linha_txt + " " + tabuleiro[L][C] + " |"
                     print(linha_txt)
                 print("")
                 print("Rodada " + str(rodada) + " - Vez do jogador " + jogador_atual + ".")
 
                 # ---------- BLOCO 7 (A): LEITURA E VALIDACAO DAS COORDENADAS ----------
                 sair_menu = False
+                # Coordenadas de origem e destino: -1 significa que ainda nao foram lidas.
                 lo = -1
                 co = -1
                 ld = -1
                 cd = -1
 
                 # Leitura e validacao da Origem (Coluna A-H / Linha 0-7)
+                # Cada valida_... e uma flag (True/False): o while repete a pergunta ate a entrada ser valida.
                 valida_orig = False
                 while valida_orig == False:
                     ent_orig = input("Origem coluna (A a H) ou 'menu': ")
@@ -158,6 +174,8 @@ while rodando == True:
                     valida_lin = False
                     while valida_lin == False:
                         ent_lin = input("Origem linha (0 a 7): ")
+                        # Linha: o texto digitado so e aceito se for IGUAL a "0", "1", ..., "7" (str(n)). Letra, simbolo, campo vazio
+                        # e numero fora de 0 a 7 nunca coincidem; entao o programa avisa e pergunta de novo, sem try/except.
                         for n in range(8):
                             if ent_lin == str(n):
                                 lo = n
