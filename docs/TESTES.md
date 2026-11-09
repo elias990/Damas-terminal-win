@@ -4,7 +4,7 @@ Testes executados no `damas.py` (modo partida avulsa, salvo quando indicado). O 
 
 **Como ler as jogadas:** o jogo pergunta quatro coisas, uma de cada vez: coluna da origem (A a H), linha da origem (0 a 7), coluna do destino (A a H) e linha do destino (0 a 7). Neste documento, `A5` significa coluna A, linha 5, que na matriz e `tabuleiro[5][0]`. "A5 para B4" quer dizer: digitar `A`, `5`, `B` e `4`, cada um seguido de Enter.
 
-Para repetir o teste do empate sem digitar as 20 jogadas, abra o Prompt de Comando na pasta do projeto e execute: `py damas.py < docs\entradas_empate.txt`.
+Para repetir os testes longos sem digitar as jogadas, abra o Prompt de Comando na pasta do projeto e execute: `py damas.py < docs\entradas_empate.txt` (empate), `py damas.py < docs\entradas_vitoria.txt` (vitoria do jogador 1) ou `py damas.py < docs\entradas_serie.txt` (melhor de 3).
 
 | N | Entrada | Resultado esperado | Resultado obtido |
 |---|---|---|---|
@@ -18,16 +18,27 @@ Para repetir o teste do empate sem digitar as 20 jogadas, abra o Prompt de Coman
 | 8 | Origem em casa vazia: A3 para B4 | Mostra "Origem invalida: escolha uma peca do jogador da vez." e "Jogada recusada!". | As duas mensagens apareceram e a vez continuou com P1. |
 | 9 | Peca do outro jogador: P1 tenta mover a peca de P2 em B2 para A3 | Mostra "Origem invalida: escolha uma peca do jogador da vez." e "Jogada recusada!". | As duas mensagens apareceram e a vez continuou com P1. |
 | 10 | Destino em casa clara: A5 para A4 | Mostra "Destino invalido: escolha uma casa escura vazia." e "Jogada recusada!". | As duas mensagens apareceram e a vez continuou com P1. |
-| 11 | Pedra andando duas casas: A5 para C3 | Mostra "Movimento invalido: pedras avancam uma casa na diagonal." e "Jogada recusada!". | As duas mensagens apareceram; o tabuleiro nao mudou e a vez continuou com P1. |
+| 11 | Pedra andando duas casas: A5 para C3 | Mostra "Captura invalida: salte uma peca adversaria para uma casa vazia." (o salto de 2 casas so vale sobre peca do adversario) e "Jogada recusada!". | As duas mensagens apareceram; o tabuleiro nao mudou e a vez continuou com P1. |
 | 12 | Pedra andando para tras: P1 joga A5 para B4; P2 joga B2 para A3; P1 tenta voltar de B4 para A5 | As duas primeiras jogadas sao aplicadas; a terceira mostra "Movimento invalido: pedras avancam uma casa na diagonal." e "Jogada recusada!". | "Movimento realizado." apareceu 2 vezes; a volta foi recusada e a vez continuou com P1. |
 | 13 | Jogada valida: P1 joga A5 para B4 | Mostra "Movimento realizado.", a peca aparece em B4 no tabuleiro e a vez passa para P2 (Rodada 2). | A peca andou, o tabuleiro foi redesenhado e apareceu "Rodada 2 - Vez do jogador P2." |
 | 14 | Letras maiusculas e minusculas: P1 joga `A`,`5` para `B`,`4`; P2 joga `b`,`2` para `A`,`3` | As duas formas de digitar a coluna sao aceitas e as duas jogadas sao aplicadas. | "Movimento realizado." apareceu 2 vezes. |
 | 15 | Digitar `menu` na coluna da origem durante a partida | A partida e encerrada e o programa volta ao menu principal. | O menu principal foi exibido de novo. |
 | 16 | Partida avulsa com 20 jogadas validas seguidas, sem captura (arquivo `docs/entradas_empate.txt`); depois `2` em "Jogar novamente?" | A partida termina empatada (20 jogadas sem captura), mostra o placar com 1 empate e pergunta se quer jogar novamente. | Apareceu "A partida terminou empatada!", "Placar geral: J1 0 x 0 J2 / Empates: 1" e a pergunta; com `2` voltou ao menu. |
 | 17 | Apos o empate, `1` em "Jogar novamente?"; depois `menu` e a opcao `3` (placar) | O tabuleiro volta a posicao inicial (reinicio) e o placar e mantido (1 partida, 1 empate). | Apareceu "Rodada 1 - Vez do jogador P1." com o tabuleiro inicial; o placar mostrou Partidas: 1 e Empates: 1. |
-| 18 | Opcoes `2` (regras) e `3` (placar) no menu, sem partidas jogadas | `2` mostra as regras; `3` mostra o placar zerado e avisa que ainda nao ha partidas para o percentual. | As regras foram exibidas e o placar mostrou "Percentuais: ainda nao ha partidas encerradas." |
+| 18 | Captura obrigatoria: P1 joga C5 para D4; P2 joga B2 para C3 (colocando uma peca ao alcance); P1 tenta um movimento simples A5 para B4 em vez de capturar; depois captura com D4 para B2 | O movimento simples e recusado com "Captura obrigatoria: escolha uma jogada que capture uma peca adversaria." e "Jogada recusada!"; a captura D4 para B2 e aceita e a peca de P2 em C3 e removida. | A recusa apareceu uma vez, a vez continuou com P1 e a captura foi aceita ("Movimento realizado."). |
+| 19 | Captura multipla: P1 joga A5 para B4; P2 joga B2 para A3; P1 joga C5 para D4; P2 captura de A3 para C5 e a mesma peca ainda pode capturar | Depois da primeira captura de P2 a vez NAO passa para P1: o jogo mostra o tabuleiro de novo, ainda na rodada 4 e com a vez do jogador P2. | O jogo mostrou de novo "Rodada 4 - Vez do jogador P2." (2 vezes no total) e a peca capturada saiu do tabuleiro. |
+| 20 | Durante a captura multipla, P2 tenta mover outra peca (H2 para G3) em vez de continuar com a peca que capturou | Mostra "Captura multipla obrigatoria: continue com a mesma peca." e "Jogada recusada!"; a vez continua com P2. | As duas mensagens apareceram e a vez continuou com o jogador P2. |
+| 21 | Promocao: sequencia de 8 jogadas em que uma pedra de P1 chega a linha 0 (arquivo de entradas gerado para o teste) | Quando a pedra de P1 chega a linha 0, mostra "Peca promovida a dama!" e a casa passa a mostrar D1. | "Peca promovida a dama!" apareceu uma vez e o tabuleiro passou a mostrar D1 na linha 0. |
+| 22 | Partida avulsa completa ate a vitoria do jogador 1 (arquivo `docs/entradas_vitoria.txt`); depois `2` em "Jogar novamente?" e a opcao `3` (placar) | P2 fica sem pecas, aparece "Jogador 1 venceu!", o placar mostra J1 1 x 0 J2 e o percentual do jogador 1 e 100.0%. | Apareceu "Jogador 1 venceu!", "Placar geral: J1 1 x 0 J2 / Empates: 0" e, no placar, "Percentual de vitorias do Jogador 1: 100.0%". |
+| 23 | Melhor de 3 (modo `2`): duas partidas seguidas vencidas pelo jogador 1 (arquivo `docs/entradas_serie.txt`); depois a opcao `3` (placar) | Depois da 1a vitoria mostra "Serie: J1 1 x 0 J2" e a 2a partida comeca sozinha; depois da 2a vitoria aparece "Jogador 1 e o campeao da melhor de 3!" e as estatisticas mostram maior sequencia 2. | A serie terminou em J1 2 x 0 J2 com o campeao anunciado e "Maior sequencia do Jogador 1: 2" no placar. |
+| 24 | Opcoes `2` (regras) e `3` (placar) no menu, sem partidas jogadas | `2` mostra as regras; `3` mostra o placar zerado e avisa que ainda nao ha partidas para o percentual. | As regras foram exibidas e o placar mostrou "Percentuais: ainda nao ha partidas encerradas." |
 
-Observacao: a casa clara nunca recebe peca; a linha 0 fica no topo do tabuleiro e a coluna A a esquerda.
+Observacao: a casa clara nunca recebe peca; a linha 0 fica no topo do tabuleiro e a coluna A a esquerda. As capturas valem nas 4 diagonais (para pedras e damas), a captura e obrigatoria e, depois de capturar, a mesma peca continua se puder capturar de novo.
+
+## Limitacao conhecida
+
+Se um jogador ficar com pecas mas sem nenhum movimento possivel (todas bloqueadas), o jogo nao encerra a partida sozinho: o jogador pode digitar `menu` na coluna da origem para sair. Este caso nao esta entre as regras implementadas.
+
 
 ## Bloco B — regras, capturas e promocao
 
@@ -51,4 +62,4 @@ Cenario controlado: todas as casas escuras estao vazias, com P1 em `(4,1)` e P2 
 | 1 | 0 | 1 | -1 | `(5,0)` vazia | `(6,-1)` fora do tabuleiro | Ignora sem consultar indice invalido. |
 | 1 | 1 | 1 | 1 | `(5,2)` vazia | `(6,3)` vazia | Mantem `deve_capturar = True`. |
 
-Os testes de melhor de 3 e melhor de 5 continuam listados fora do Bloco B, pois pertencem ao controle de partida do Bloco C.
+Os casos 18 a 23 da tabela principal, acima, exercitam as mesmas regras pelo teclado, sem alterar o tabuleiro: captura obrigatoria, captura multipla, troca de peca durante a sequencia, promocao, vitoria e serie.
